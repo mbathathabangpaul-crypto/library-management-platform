@@ -32,6 +32,7 @@ function showPage(pageName) {
   const activeButton = [...navButtons].find(button => button.dataset.page === pageName);
   breadcrumb.textContent = activeButton ? activeButton.textContent.trim() : "Dashboard";
   document.getElementById("sidebar").classList.remove("open");
+  if (pageName === "reports" && typeof renderReports === "function") renderReports();
 }
 navButtons.forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
 document.querySelectorAll("[data-goto]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.goto)));
@@ -668,3 +669,127 @@ inventoryForm.addEventListener("submit", event => {
   document.getElementById(id).addEventListener(id === "inventorySearch" ? "input" : "change", renderInventory);
 });
 renderInventory();
+
+
+// Reports and analytics: all metrics are calculated from current browser-local records.
+function reportDate(value) {
+  return value ? new Date(`${value}T12:00:00`) : null;
+}
+function reportPeriodLoans() {
+  const period = document.getElementById("reportPeriod").value;
+  if (period === "all") return [...loans];
+  const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setMonth(cutoff.getMonth() - Number(period));
+  return loans.filter(loan => {
+    const date = reportDate(loan.loanDate);
+    return date && date >= cutoff;
+  });
+}
+function addReportBar(container, label, value, max, detail = "") {
+  const item = document.createElement("div");
+  item.className = "report-bar-item";
+  const heading = document.createElement("div");
+  heading.className = "report-bar-heading";
+  const name = document.createElement("span"); name.textContent = label;
+  const count = document.createElement("strong"); count.textContent = detail || String(value);
+  heading.append(name, count);
+  const track = document.createElement("div"); track.className = "report-track";
+  const fill = document.createElement("i");
+  fill.style.width = `${max > 0 ? Math.max(value > 0 ? 2 : 0, value / max * 100) : 0}%`;
+  track.append(fill); item.append(heading, track); container.append(item);
+}
+function renderBreakdown(containerId, rows, total) {
+  const container = document.getElementById(containerId);
+  container.replaceChildren();
+  if (!rows.length || total === 0) {
+    const empty = document.createElement("p"); empty.className = "report-empty"; empty.textContent = "No records available yet."; container.append(empty); return;
+  }
+  rows.forEach(row => {
+    const item = document.createElement("div"); item.className = "breakdown-row";
+    const copy = document.createElement("div"); copy.className = "breakdown-copy";
+    const label = document.createElement("strong"); label.textContent = row.label;
+    const value = document.createElement("span"); value.textContent = `${row.value.toLocaleString()} (${Math.round(row.value / total * 100)}%)`;
+    copy.append(label, value);
+    const track = document.createElement("div"); track.className = "report-track";
+    const fill = document.createElement("i"); fill.style.width = `${row.value / total * 100}%`;
+    track.append(fill); item.append(copy, track); container.append(item);
+  });
+}
+function renderReports() {
+  const periodLoans = reportPeriodLoans();
+  const statuses = periodLoans.map(loan => loanStatus(loan));
+  const active = statuses.filter(status => status !== "Returned").length;
+  const overdue = statuses.filter(status => status === "Overdue").length;
+  const returned = statuses.filter(status => status === "Returned").length;
+  document.getElementById("reportTotalLoans").textContent = periodLoans.length.toLocaleString();
+  document.getElementById("reportActiveLoans").textContent = active.toLocaleString();
+  document.getElementById("reportOverdueLoans").textContent = overdue.toLocaleString();
+  document.getElementById("reportReturnedLoans").textContent = returned.toLocaleString();
+
+  const monthly = document.getElementById("monthlyBorrowingChart"); monthly.replaceChildren();
+  const monthCount = document.getElementById("reportPeriod").value === "all" ? 6 : Number(document.getElementById("reportPeriod").value);
+  const now = new Date();
+  const months = [];
+  for (let offset = monthCount - 1; offset >= 0; offset--) {
+    const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+    months.push({key, label: new Intl.DateTimeFormat("en-ZA", {month:"short", year:"2-digit"}).format(date), value:0});
+  }
+  periodLoans.forEach(loan => { const month = months.find(item => item.key === String(loan.loanDate).slice(0,7)); if (month) month.value++; });
+  const maxMonth = Math.max(1, ...months.map(item => item.value));
+  months.forEach(month => {
+    const column = document.createElement("div"); column.className = "monthly-column";
+    const value = document.createElement("strong"); value.textContent = String(month.value);
+    const track = document.createElement("div"); track.className = "monthly-track";
+    const fill = document.createElement("i"); fill.style.height = `${month.value ? Math.max(3, month.value / maxMonth * 100) : 0}%`; track.append(fill);
+    const label = document.createElement("small"); label.textContent = month.label;
+    column.append(value, track, label); monthly.append(column);
+  });
+
+  renderBreakdown("loanStatusReport", [
+    {label:"Borrowed",value:statuses.filter(status=>status==="Borrowed").length},
+    {label:"Overdue",value:overdue},{label:"Returned",value:returned}
+  ], periodLoans.length);
+
+  const counts = new Map();
+  periodLoans.forEach(loan => counts.set(loan.bookId, (counts.get(loan.bookId) || 0) + 1));
+  const popular = [...counts.entries()].map(([id,count]) => ({book:books.find(book=>book.id===id),count}))
+    .sort((a,b)=>b.count-a.count).slice(0,5);
+  const ranking = document.getElementById("popularBooksReport"); ranking.replaceChildren();
+  if (!popular.length) { const empty=document.createElement("p"); empty.className="report-empty"; empty.textContent="No borrowing records available yet."; ranking.append(empty); }
+  popular.forEach((item,index)=>{
+    const row=document.createElement("div"); row.className="ranking-row";
+    const rank=document.createElement("span"); rank.className="ranking-number"; rank.textContent=String(index+1).padStart(2,"0");
+    const title=document.createElement("strong"); title.textContent=item.book ? item.book.title : "Book record unavailable";
+    const count=document.createElement("small"); count.textContent=`${item.count} ${item.count===1?"loan":"loans"}`;
+    row.append(rank,title,count); ranking.append(row);
+  });
+
+  const totalCopies=books.reduce((sum,book)=>sum+totalOwnedForBook(book),0);
+  const availableCopies=books.reduce((sum,book)=>sum+Number(book.copies),0);
+  const borrowedCopies=books.reduce((sum,book)=>sum+activeLoansForBook(book.id),0);
+  renderBreakdown("inventoryReport",[{label:"Available copies",value:availableCopies},{label:"On loan",value:borrowedCopies}],totalCopies);
+  const activeMembers=members.filter(member=>member.status==="Active").length;
+  const inactiveMembers=members.length-activeMembers;
+  renderBreakdown("memberReport",[{label:"Active members",value:activeMembers},{label:"Inactive members",value:inactiveMembers}],members.length);
+
+  const insight=document.getElementById("reportInsightText");
+  if (!periodLoans.length) insight.textContent="There are no loan transactions in the selected reporting period. Create a loan from Loans & Returns to begin building borrowing history.";
+  else insight.textContent=`There ${periodLoans.length===1?"is":"are"} ${periodLoans.length} recorded loan ${periodLoans.length===1?"transaction":"transactions"} in this period. ${active} ${active===1?"loan is":"loans are"} still open, including ${overdue} overdue. The catalogue currently contains ${books.length} titles and ${totalCopies} owned copies, with ${availableCopies} available.`;
+}
+function exportLoanReport() {
+  const rows = [["Loan ID","Book","Member","Loan date","Due date","Return date","Status"]];
+  reportPeriodLoans().forEach(loan => {
+    const book=books.find(item=>item.id===loan.bookId); const member=members.find(item=>item.id===loan.memberId);
+    rows.push([loan.id,book?.title||"Book record unavailable",member?.name||"Member record unavailable",loan.loanDate,loan.dueDate,loan.returnDate||"",loanStatus(loan)]);
+  });
+  const csv = rows.map(row=>row.map(value=>`"${String(value).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob = new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob); const link=document.createElement("a");
+  link.href=url; link.download="library-loan-report.csv"; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  showToast("Loan report exported as CSV.");
+}
+document.getElementById("reportPeriod").addEventListener("change",renderReports);
+document.getElementById("exportLoansCsv").addEventListener("click",exportLoanReport);
+renderReports();
