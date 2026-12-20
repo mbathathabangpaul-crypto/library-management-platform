@@ -176,7 +176,24 @@
           <p class="catalogue-footnote">A loan reduces the available copy count. Recording a return restores one available copy. Records are saved in this browser only.</p>
         </article>
       </section>
-      <section class="page placeholder-page" id="inventoryPage"><div class="page-heading"><div><p class="eyebrow">COLLECTION CONTROL</p><h1>Inventory</h1><p class="subheading">Monitor physical copies and stock availability.</p></div></div><article class="panel empty-state"><span>▥</span><h2>Inventory workspace</h2><p>Book-copy tracking and stock adjustments will be added here.</p></article></section>
+      <section class="page" id="inventoryPage">
+        <div class="page-heading"><div><p class="eyebrow">COLLECTION CONTROL</p><h1>Inventory management</h1><p class="subheading">Monitor owned copies, borrowed items and available stock.</p></div></div>
+        <div class="stat-grid inventory-stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total copies</span><span class="stat-symbol blue">▤</span></div><strong id="inventoryTotalCopies">0</strong><div class="stat-foot">Across the catalogue</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Available copies</span><span class="stat-symbol gold">✓</span></div><strong id="inventoryAvailableCopies">0</strong><div class="stat-foot">Ready to borrow</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Borrowed copies</span><span class="stat-symbol violet">⇄</span></div><strong id="inventoryBorrowedCopies">0</strong><div class="stat-foot">Currently on loan</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Out of stock titles</span><span class="stat-symbol rose">!</span></div><strong id="inventoryOutOfStock">0</strong><div class="stat-foot">No copies available</div></article>
+        </div>
+        <article class="panel catalogue-panel">
+          <div class="catalogue-toolbar"><div class="catalogue-controls">
+            <div class="search-box"><span>⌕</span><input id="inventorySearch" type="search" placeholder="Search title, author or ISBN"></div>
+            <select class="filter-select" id="inventoryAvailabilityFilter" aria-label="Filter inventory"><option value="">All stock levels</option><option value="available">Available</option><option value="borrowed">All copies borrowed</option><option value="none">No copies owned</option></select>
+            <select class="filter-select" id="inventorySort" aria-label="Sort inventory"><option value="title">Sort: Title</option><option value="total">Sort: Total copies</option><option value="available">Sort: Available copies</option></select>
+          </div><span class="result-count" id="inventoryResultCount">Showing 0 titles</span></div>
+          <div class="table-wrap"><table><thead><tr><th>BOOK</th><th>ISBN</th><th>TOTAL COPIES</th><th>ON LOAN</th><th>AVAILABLE</th><th>STOCK STATUS</th><th>ACTIONS</th></tr></thead><tbody id="inventoryTableBody"></tbody></table></div>
+          <p class="catalogue-footnote">Total copies represent owned stock. Borrowed copies are calculated from active loans; available copies are maintained in the book catalogue.</p>
+        </article>
+      </section>
       <section class="page placeholder-page" id="reportsPage"><div class="page-heading"><div><p class="eyebrow">DATA &amp; INSIGHTS</p><h1>Reports &amp; analytics</h1><p class="subheading">Understand borrowing patterns and collection performance.</p></div></div><article class="panel empty-state"><span>◫</span><h2>Analytics workspace</h2><p>This area will later display ELT-powered reports from the analytics data layer.</p></article></section>
 
       <footer class="footer"><span>© 2026 Library Management Platform</span><span>Academic services · Frontend prototype</span></footer>
@@ -222,6 +239,19 @@
         <div class="modal-actions"><button type="button" class="secondary-button" id="cancelLoanModal">Cancel</button><button type="submit" class="primary-button">Create loan</button></div>
       </form>
       <p class="modal-note">Only active members and books with available copies can be selected.</p>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="inventoryModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="inventoryModalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">COLLECTION CONTROL</p><h2 id="inventoryModalTitle">Adjust book stock</h2></div><button class="close-button" id="closeInventoryModal" aria-label="Close">×</button></div>
+      <form id="inventoryForm">
+        <input type="hidden" name="bookId">
+        <label>Book title<input id="inventoryBookTitle" readonly></label>
+        <label>Currently borrowed<input id="inventoryBorrowedInput" readonly></label>
+        <label>Total owned copies<input name="totalCopies" type="number" min="0" step="1" required></label>
+        <p class="modal-note">The total owned copies cannot be lower than the number currently borrowed.</p>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="cancelInventoryModal">Cancel</button><button type="submit" class="primary-button">Save stock level</button></div>
+      </form>
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

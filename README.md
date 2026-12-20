@@ -29,7 +29,7 @@ The Members page supports registering, editing, searching, filtering, sorting an
 The sample member records are demonstration data. This frontend is not yet connected to a server or shared database. Do not enter real or sensitive personal information into this prototype.
 
 
-## Loans and returns (Phase 4)
-The Loans & Returns page supports creating loans for active members when a book has available copies, setting loan and due dates, automatically identifying overdue loans, searching and filtering loan records, and recording returns. Creating a loan decreases the book's available-copy count; recording a return increases it. Loan records are stored in browser `localStorage` under `libraryManagementPlatform.loans.v1`.
+## Inventory management (Phase 5)
+The Inventory page reports total owned copies, currently available copies, copies on active loans, and titles with no available stock. Users can search, filter and sort inventory and adjust a title's total owned stock. Stock adjustments cannot reduce owned copies below the number currently borrowed. Inventory totals are stored in browser `localStorage` under `libraryManagementPlatform.inventory.v1` and available copies are synchronized with the book catalogue.
 
-This is still a local frontend prototype. It does not yet enforce shared, multi-user transactions or server-side permissions. Do not use it to manage real library circulation or personal information.
+This remains a browser-local prototype, not a production inventory system. Multi-user concurrency, audit trails, permissions and database-backed stock transactions will be addressed when the backend is introduced. Use demonstration data only.

@@ -526,3 +526,145 @@ loanForm.addEventListener("submit", event => {
   showToast("Loan created and available book count updated.");
 });
 renderLoans();
+
+
+// Inventory module: owned stock is stored separately from available copies.
+const INVENTORY_STORAGE_KEY = "libraryManagementPlatform.inventory.v1";
+function loadInventoryTotals() {
+  try { return JSON.parse(localStorage.getItem(INVENTORY_STORAGE_KEY) || "{}"); }
+  catch { return {}; }
+}
+let inventoryTotals = loadInventoryTotals();
+function saveInventoryTotals() {
+  localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(inventoryTotals));
+}
+function activeLoansForBook(bookId) {
+  return loans.filter(loan => loan.bookId === bookId && !loan.returnDate).length;
+}
+function totalOwnedForBook(book) {
+  if (!Number.isInteger(inventoryTotals[book.id])) {
+    inventoryTotals[book.id] = Number(book.copies) + activeLoansForBook(book.id);
+  }
+  return inventoryTotals[book.id];
+}
+function inventoryStatus(book) {
+  if (totalOwnedForBook(book) === 0) return "No stock";
+  if (Number(book.copies) === 0) return "All borrowed";
+  return "Available";
+}
+function renderInventory() {
+  const body = document.getElementById("inventoryTableBody");
+  if (!body) return;
+  const query = document.getElementById("inventorySearch").value.trim().toLowerCase();
+  const filter = document.getElementById("inventoryAvailabilityFilter").value;
+  const sort = document.getElementById("inventorySort").value;
+  let rows = books.map(book => ({
+    book,
+    total: totalOwnedForBook(book),
+    borrowed: activeLoansForBook(book.id),
+    available: Number(book.copies),
+    status: inventoryStatus(book)
+  })).filter(item => {
+    const matchesText = [item.book.title, item.book.author, item.book.isbn].some(value => value.toLowerCase().includes(query));
+    const matchesFilter = !filter ||
+      (filter === "available" && item.available > 0) ||
+      (filter === "borrowed" && item.total > 0 && item.available === 0) ||
+      (filter === "none" && item.total === 0);
+    return matchesText && matchesFilter;
+  });
+  rows.sort((a,b) => sort === "total" ? b.total-a.total :
+    sort === "available" ? b.available-a.available : a.book.title.localeCompare(b.book.title));
+  body.replaceChildren();
+  if (!rows.length) {
+    const row = document.createElement("tr");
+    const cell = makeCell("No inventory records match your search or filter.", "no-results");
+    cell.colSpan = 7;
+    row.append(cell);
+    body.append(row);
+  }
+  rows.forEach(item => {
+    const row = document.createElement("tr");
+    const titleCell = document.createElement("td");
+    const title = document.createElement("strong");
+    title.textContent = item.book.title;
+    const author = document.createElement("small");
+    author.textContent = item.book.author;
+    author.style.display = "block";
+    author.style.marginTop = "4px";
+    author.style.color = "var(--muted)";
+    titleCell.append(title, author);
+    const statusCell = document.createElement("td");
+    const pill = document.createElement("span");
+    pill.className = `status-pill ${item.status === "Available" ? "status-active" : "status-inactive"}`;
+    pill.textContent = item.status;
+    statusCell.append(pill);
+    const actionsCell = document.createElement("td");
+    const adjust = document.createElement("button");
+    adjust.type = "button";
+    adjust.className = "table-action";
+    adjust.textContent = "Adjust stock";
+    adjust.addEventListener("click", () => openInventoryModal(item.book));
+    actionsCell.append(adjust);
+    row.append(titleCell, makeCell(item.book.isbn), makeCell(String(item.total)),
+      makeCell(String(item.borrowed)), makeCell(String(item.available)), statusCell, actionsCell);
+    body.append(row);
+  });
+  const total = books.reduce((sum, book) => sum + totalOwnedForBook(book), 0);
+  const available = books.reduce((sum, book) => sum + Number(book.copies), 0);
+  const borrowed = books.reduce((sum, book) => sum + activeLoansForBook(book.id), 0);
+  const out = books.filter(book => Number(book.copies) === 0).length;
+  document.getElementById("inventoryTotalCopies").textContent = total.toLocaleString();
+  document.getElementById("inventoryAvailableCopies").textContent = available.toLocaleString();
+  document.getElementById("inventoryBorrowedCopies").textContent = borrowed.toLocaleString();
+  document.getElementById("inventoryOutOfStock").textContent = out.toLocaleString();
+  document.getElementById("inventoryResultCount").textContent = `Showing ${rows.length} of ${books.length} titles`;
+  saveInventoryTotals();
+}
+const inventoryModal = document.getElementById("inventoryModal");
+const inventoryForm = document.getElementById("inventoryForm");
+function openInventoryModal(book) {
+  const borrowed = activeLoansForBook(book.id);
+  inventoryForm.reset();
+  inventoryForm.elements.bookId.value = book.id;
+  document.getElementById("inventoryBookTitle").value = book.title;
+  document.getElementById("inventoryBorrowedInput").value = String(borrowed);
+  inventoryForm.elements.totalCopies.min = String(borrowed);
+  inventoryForm.elements.totalCopies.value = String(totalOwnedForBook(book));
+  inventoryModal.hidden = false;
+}
+function closeInventoryModal() {
+  inventoryModal.hidden = true;
+  inventoryForm.reset();
+}
+document.getElementById("closeInventoryModal").addEventListener("click", closeInventoryModal);
+document.getElementById("cancelInventoryModal").addEventListener("click", closeInventoryModal);
+inventoryModal.addEventListener("click", event => { if (event.target === inventoryModal) closeInventoryModal(); });
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !inventoryModal.hidden) closeInventoryModal();
+});
+inventoryForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const book = books.find(item => item.id === inventoryForm.elements.bookId.value);
+  const total = Number(inventoryForm.elements.totalCopies.value);
+  if (!book || !Number.isInteger(total) || total < 0) {
+    showToast("Enter a valid whole number of owned copies.");
+    return;
+  }
+  const borrowed = activeLoansForBook(book.id);
+  if (total < borrowed) {
+    showToast(`At least ${borrowed} total copies are required because that many are on loan.`);
+    return;
+  }
+  inventoryTotals[book.id] = total;
+  book.copies = total - borrowed;
+  saveInventoryTotals();
+  saveBooks();
+  renderInventory();
+  renderBooks();
+  closeInventoryModal();
+  showToast("Inventory stock level updated.");
+});
+["inventorySearch", "inventoryAvailabilityFilter", "inventorySort"].forEach(id => {
+  document.getElementById(id).addEventListener(id === "inventorySearch" ? "input" : "change", renderInventory);
+});
+renderInventory();

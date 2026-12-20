@@ -33,3 +33,11 @@
 #loansPage .catalogue-panel{margin-bottom:28px}
 #loansPage .table-wrap{min-width:760px}
 @media(max-width:700px){#loansPage .catalogue-controls{align-items:stretch}.loan-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Inventory management */
+.inventory-stat-grid{margin-top:4px}
+#inventoryPage .catalogue-panel{margin-bottom:28px}
+#inventoryPage .table-wrap{min-width:800px}
+#inventoryPage td strong{font-size:10px;color:#e0e5e9}
+#inventoryPage td small{font-size:9px}
+@media(max-width:700px){#inventoryPage .catalogue-controls{align-items:stretch}.inventory-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
