@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Academic Library Management Platform">
+  <title>Library Management Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Library home">
+        <span class="brand-mark">L</span>
+        <span><strong>LIBRARY</strong><small>ACADEMIC SERVICES</small></span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="nav-menu" aria-label="Main navigation">
+        <button class="nav-link active" data-page="dashboard"><span class="nav-icon">▦</span> Dashboard</button>
+        <button class="nav-link" data-page="books"><span class="nav-icon">▤</span> Book catalogue</button>
+        <button class="nav-link" data-page="members"><span class="nav-icon">♙</span> Members</button>
+        <button class="nav-link" data-page="loans"><span class="nav-icon">⇄</span> Loans &amp; returns</button>
+        <button class="nav-link" data-page="inventory"><span class="nav-icon">▥</span> Inventory</button>
+      </nav>
+
+      <div class="sidebar-label reports-label">INSIGHTS</div>
+      <nav class="nav-menu" aria-label="Reports navigation">
+        <button class="nav-link" data-page="reports"><span class="nav-icon">◫</span> Reports &amp; analytics</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-help">
+          <span class="help-icon">?</span>
+          <div><strong>Need assistance?</strong><small>Library support centre</small></div>
+          <span class="help-arrow">↗</span>
+        </div>
+        <div class="profile">
+          <div class="avatar">AL</div>
+          <div class="profile-copy"><strong>Alex Morgan</strong><small>Library administrator</small></div>
+          <span class="profile-more">•••</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="breadcrumbCurrent">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <span class="today-date" id="todayDate"></span>
+          <button class="icon-button" aria-label="Notifications">♧<i></i></button>
+          <div class="top-avatar">AL</div>
+        </div>
+      </header>
+
+      <section class="page active-page" id="dashboardPage">
+        <div class="page-heading">
+          <div><p class="eyebrow">MONDAY, LIBRARY OVERVIEW</p><h1>Good morning, Alex <span>✦</span></h1><p class="subheading">Here’s what’s happening across your library today.</p></div>
+          <button class="primary-button" id="quickAddBook">＋ Add a new book</button>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total titles</span><span class="stat-symbol gold">▤</span></div><strong id="totalTitles">2,450</strong><div class="stat-foot"><span class="positive">↗ 8.2%</span> <span>from last month</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Registered members</span><span class="stat-symbol blue">♙</span></div><strong>680</strong><div class="stat-foot"><span class="positive">↗ 4.6%</span> <span>from last month</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Books on loan</span><span class="stat-symbol violet">⇄</span></div><strong>185</strong><div class="stat-foot"><span class="positive">↗ 2.1%</span> <span>from last month</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Overdue items</span><span class="stat-symbol rose">◷</span></div><strong>12</strong><div class="stat-foot"><span class="negative">↘ 1.4%</span> <span>from last month</span></div></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Borrowing activity</h2><p>Books borrowed over the last 7 days</p></div><button class="select-button">This week⌄</button></div>
+            <div class="chart-legend"><span><i class="legend-dot"></i> Borrowed</span><span><i class="legend-dot muted-dot"></i> Returned</span></div>
+            <div class="bar-chart" aria-label="Borrowing activity bar chart">
+              <div class="chart-y"><span>50</span><span>40</span><span>30</span><span>20</span><span>10</span><span>0</span></div>
+              <div class="chart-area">
+                <div class="chart-gridlines"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="bars">
+                  <div class="bar-group"><div class="bar-pair"><i style="height:48%"></i><i style="height:35%"></i></div><small>Mon</small></div>
+                  <div class="bar-group"><div class="bar-pair"><i style="height:72%"></i><i style="height:52%"></i></div><small>Tue</small></div>
+                  <div class="bar-group"><div class="bar-pair"><i style="height:58%"></i><i style="height:43%"></i></div><small>Wed</small></div>
+                  <div class="bar-group"><div class="bar-pair"><i style="height:88%"></i><i style="height:63%"></i></div><small>Thu</small></div>
+                  <div class="bar-group"><div class="bar-pair"><i style="height:65%"></i><i style="height:48%"></i></div><small>Fri</small></div>
+                  <div class="bar-group"><div class="bar-pair"><i style="height:42%"></i><i style="height:30%"></i></div><small>Sat</small></div>
+                  <div class="bar-group"><div class="bar-pair"><i style="height:30%"></i><i style="height:22%"></i></div><small>Sun</small></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel category-panel">
+            <div class="panel-heading"><div><h2>Collection overview</h2><p>Titles by academic subject</p></div><button class="more-button" aria-label="More options">•••</button></div>
+            <div class="donut-wrap"><div class="donut"><div><strong>2,450</strong><small>Total titles</small></div></div></div>
+            <div class="category-list">
+              <div><span><i class="category-dot dot-gold"></i> Humanities</span><strong>32%</strong></div>
+              <div><span><i class="category-dot dot-blue"></i> Science &amp; technology</span><strong>28%</strong></div>
+              <div><span><i class="category-dot dot-violet"></i> Business</span><strong>22%</strong></div>
+              <div><span><i class="category-dot dot-grey"></i> Other subjects</span><strong>18%</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="bottom-grid">
+          <article class="panel recent-panel">
+            <div class="panel-heading"><div><h2>Recent borrowing</h2><p>Latest transactions from the library</p></div><button class="text-button" data-goto="loans">View all →</button></div>
+            <div class="table-wrap"><table><thead><tr><th>BOOK / MEMBER</th><th>DATE BORROWED</th><th>DUE DATE</th><th>STATUS</th></tr></thead><tbody>
+              <tr><td><div class="book-cell"><span class="book-cover cover-one">01</span><span><strong>Thinking, Fast and Slow</strong><small>Daniel Kahneman</small></span></div></td><td>18 Dec 2026</td><td>02 Jan 2027</td><td><span class="status-pill status-active">On loan</span></td></tr>
+              <tr><td><div class="book-cell"><span class="book-cover cover-two">02</span><span><strong>The Design of Everyday Things</strong><small>Don Norman</small></span></div></td><td>17 Dec 2026</td><td>31 Dec 2026</td><td><span class="status-pill status-due">Due soon</span></td></tr>
+              <tr><td><div class="book-cell"><span class="book-cover cover-three">03</span><span><strong>Introduction to Algorithms</strong><small>Thomas H. Cormen</small></span></div></td><td>15 Dec 2026</td><td>29 Dec 2026</td><td><span class="status-pill status-active">On loan</span></td></tr>
+            </tbody></table></div>
+          </article>
+          <article class="panel tasks-panel">
+            <div class="panel-heading"><div><h2>Library reminders</h2><p>Items that may need attention</p></div><span class="reminder-count">3</span></div>
+            <div class="reminder"><span class="reminder-icon reminder-red">!</span><div><strong>Overdue returns</strong><small>12 books are past their due date.</small></div><span class="reminder-arrow">→</span></div>
+            <div class="reminder"><span class="reminder-icon reminder-gold">＋</span><div><strong>Low stock alert</strong><small>4 titles have fewer than 2 copies.</small></div><span class="reminder-arrow">→</span></div>
+            <div class="reminder"><span class="reminder-icon reminder-blue">♙</span><div><strong>New registrations</strong><small>8 membership applications to review.</small></div><span class="reminder-arrow">→</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="booksPage">
+        <div class="page-heading"><div><p class="eyebrow">COLLECTION MANAGEMENT</p><h1>Book catalogue</h1><p class="subheading">Browse and manage the library collection.</p></div><button class="primary-button" id="addBookButton">＋ Add a new book</button></div>
+        <article class="panel catalogue-panel">
+          <div class="catalogue-toolbar">
+            <div class="catalogue-controls">
+              <div class="search-box"><span>⌕</span><input id="bookSearch" type="search" placeholder="Search by title, author or ISBN..."></div>
+              <select id="subjectFilter" class="filter-select" aria-label="Filter by subject"><option value="">All subjects</option><option>Humanities</option><option>Science &amp; Technology</option><option>Business</option><option>Literature</option><option>Other</option></select>
+              <select id="sortBooks" class="filter-select" aria-label="Sort books"><option value="title">Sort: Title A–Z</option><option value="author">Sort: Author A–Z</option><option value="copies">Sort: Copies available</option></select>
+            </div>
+            <span class="result-count" id="resultCount">Showing 5 titles</span>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>BOOK TITLE</th><th>AUTHOR</th><th>SUBJECT</th><th>ISBN</th><th>AVAILABLE</th><th>ACTIONS</th></tr></thead><tbody id="booksTableBody"></tbody></table></div>
+          <div class="catalogue-footnote">Catalogue changes are saved in this browser on this device only. Supabase integration will replace this temporary storage later.</div>
+        </article>
+      </section>
+
+      <section class="page placeholder-page" id="membersPage"><div class="page-heading"><div><p class="eyebrow">PEOPLE &amp; ACCESS</p><h1>Members</h1><p class="subheading">Manage library membership and member records.</p></div><button class="primary-button" data-demo="Member registration">＋ Register member</button></div><article class="panel empty-state"><span>♙</span><h2>Member management workspace</h2><p>This section is ready for member registration, profiles and membership status.</p></article></section>
+      <section class="page placeholder-page" id="loansPage"><div class="page-heading"><div><p class="eyebrow">CIRCULATION DESK</p><h1>Loans &amp; returns</h1><p class="subheading">Track borrowed items, due dates and returns.</p></div><button class="primary-button" data-demo="New loan">＋ Create a loan</button></div><article class="panel empty-state"><span>⇄</span><h2>Circulation workspace</h2><p>This section will handle borrowing, returns, renewals and overdue tracking.</p></article></section>
+      <section class="page placeholder-page" id="inventoryPage"><div class="page-heading"><div><p class="eyebrow">COLLECTION CONTROL</p><h1>Inventory</h1><p class="subheading">Monitor physical copies and stock availability.</p></div></div><article class="panel empty-state"><span>▥</span><h2>Inventory workspace</h2><p>Book-copy tracking and stock adjustments will be added here.</p></article></section>
+      <section class="page placeholder-page" id="reportsPage"><div class="page-heading"><div><p class="eyebrow">DATA &amp; INSIGHTS</p><h1>Reports &amp; analytics</h1><p class="subheading">Understand borrowing patterns and collection performance.</p></div></div><article class="panel empty-state"><span>◫</span><h2>Analytics workspace</h2><p>This area will later display ELT-powered reports from the analytics data layer.</p></article></section>
+
+      <footer class="footer"><span>© 2026 Library Management Platform</span><span>Academic services · Frontend prototype</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="bookModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">COLLECTION MANAGEMENT</p><h2 id="modalTitle">Add a new book</h2></div><button class="close-button" id="closeModal" aria-label="Close">×</button></div>
+      <form id="bookForm">
+        <input type="hidden" name="bookId">
+        <label>Book title<input name="title" required maxlength="120" placeholder="Enter book title"></label>
+        <label>Author<input name="author" required maxlength="100" placeholder="Enter author name"></label>
+        <div class="form-row"><label>Subject<select name="subject" required><option value="">Select subject</option><option>Humanities</option><option>Science &amp; Technology</option><option>Business</option><option>Literature</option><option>Other</option></select></label><label>ISBN<input name="isbn" required maxlength="20" placeholder="ISBN"></label></div>
+        <label>Available copies<input name="copies" type="number" min="0" max="999" value="1" required></label>
+        <div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Cancel</button><button type="submit" class="primary-button" id="saveBookButton">Save book</button></div>
+      </form>
+      <p class="modal-note">Prototype only: books are stored in this browser session and are not yet saved to Supabase.</p>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
