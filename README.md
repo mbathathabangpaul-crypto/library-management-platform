@@ -15,12 +15,15 @@ The same Flask models can use PostgreSQL by setting `DATABASE_URL`. No cloud acc
 ## Database structure
 
 ### books
+
 Stores book details and the total number of owned copies.
 
 ### members
+
 Stores membership number, name, email, status and join date.
 
 ### loans
+
 Connects one member to one book and stores the loan date, due date and return date.
 
 Inventory is calculated from `books.total_copies` minus the number of loans that have not been returned. This avoids storing a second, conflicting available-copies value.
@@ -73,16 +76,16 @@ The first address should return a JSON message confirming that the API is runnin
 
 ## API endpoints in this phase
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | Check API status |
-| GET | `/api/books` | List books |
-| POST | `/api/books` | Create a book |
-| GET | `/api/members` | List members |
-| POST | `/api/members` | Create a member |
-| GET | `/api/loans` | List loans |
-| POST | `/api/loans` | Create a loan |
-| POST | `/api/loans/<id>/return` | Record a return |
+| Method | Endpoint                 | Purpose          |
+| ------ | ------------------------ | ---------------- |
+| GET    | `/api/health`            | Check API status |
+| GET    | `/api/books`             | List books       |
+| POST   | `/api/books`             | Create a book    |
+| GET    | `/api/members`           | List members     |
+| POST   | `/api/members`           | Create a member  |
+| GET    | `/api/loans`             | List loans       |
+| POST   | `/api/loans`             | Create a loan    |
+| POST   | `/api/loans/<id>/return` | Record a return  |
 
 The API validates required fields, duplicate ISBNs and member details, active member status, available book copies and loan dates.
 
@@ -93,3 +96,11 @@ The API validates required fields, duplicate ISBNs and member details, active me
 - The local SQLite database is for development. Back it up before deleting or replacing it.
 - Do not put database passwords or `.env` files on GitHub.
 - The PostgreSQL schema is provided for the later PostgreSQL setup. Do not run it against an existing database containing important tables without reviewing the database first.
+
+## Important
+
+The current backend already supports listing and creating books. The two extra routes in `backend/book-routes-to-add.txt` are required for editing and deleting. Add them inside `create_app()`, immediately after the existing `create_book()` route and before `list_members()`. Keep the indentation exactly as shown.
+
+The API uses SQLite at `backend/instance/library_management.db` by default. Existing browser-local sample books are not automatically copied into SQLite. An empty catalogue is expected until books are added through the connected app.
+
+This phase connects Book Catalogue CRUD and the Inventory stock adjustment to the book API. Members and Loans are still using their earlier browser-local prototype logic and will be connected in later phases. Avoid using the Loans module until its API integration is completed, because its records are not yet saved in SQLite.

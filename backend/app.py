@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+﻿from datetime import date, datetime, timedelta
 import os
 
 from dotenv import load_dotenv
@@ -51,6 +51,7 @@ class Member(db.Model):
     membership_number = db.Column(db.String(40), nullable=False, unique=True)
     full_name = db.Column(db.String(160), nullable=False)
     email = db.Column(db.String(254), nullable=False, unique=True)
+    phone = db.Column(db.String(30), nullable=True)
     status = db.Column(db.String(20), nullable=False, default="active")
     joined_at = db.Column(db.Date, nullable=False, default=date.today)
 
@@ -159,6 +160,73 @@ def create_app(test_config=None):
         db.session.commit()
         return jsonify(book.to_dict()), 201
 
+        
+    @app.put("/api/books/<int:book_id>")
+    def update_book(book_id):
+        book = db.session.get(Book, book_id)
+
+        if not book:
+            return jsonify({"error": "Book not found."}), 404
+
+        data = request.get_json(silent=True) or {}
+
+        title = str(data.get("title", book.title)).strip()
+        author = str(data.get("author", book.author)).strip()
+        isbn = str(data.get("isbn", book.isbn or "")).strip() or None
+        subject = str(data.get("subject", book.subject or "")).strip() or None
+
+        try:
+            total_copies = int(data.get("total_copies", book.total_copies))
+        except (TypeError, ValueError):
+            return jsonify({"error": "total_copies must be a whole number."}), 400
+
+        if not title or not author:
+            return jsonify({"error": "Title and author are required."}), 400
+
+        borrowed = Loan.query.filter_by(
+            book_id=book_id, returned_at=None
+        ).count()
+
+        if total_copies < borrowed:
+            return jsonify({
+                "error": "Total copies cannot be lower than the number currently borrowed."
+            }), 400
+
+        duplicate = Book.query.filter(
+            Book.isbn == isbn,
+            Book.id != book_id
+        ).first() if isbn else None
+
+        if duplicate:
+            return jsonify({"error": "A book with this ISBN already exists."}), 409
+
+        book.title = title
+        book.author = author
+        book.isbn = isbn
+        book.subject = subject
+        book.total_copies = total_copies
+
+        db.session.commit()
+        return jsonify(book.to_dict())
+
+    @app.delete("/api/books/<int:book_id>")
+    def delete_book(book_id):
+        book = db.session.get(Book, book_id)
+
+        if not book:
+            return jsonify({"error": "Book not found."}), 404
+
+        if Loan.query.filter_by(book_id=book_id).first():
+            return jsonify({
+                "error": "This book has loan history and cannot be deleted."
+            }), 409
+
+        db.session.delete(book)
+        db.session.commit()
+
+        return jsonify({"message": "Book deleted successfully."})
+
+
     @app.get("/api/members")
     def list_members():
         members = Member.query.order_by(Member.full_name.asc()).all()
@@ -167,29 +235,118 @@ def create_app(test_config=None):
     @app.post("/api/members")
     def create_member():
         data = request.get_json(silent=True) or {}
+    
         membership_number = str(data.get("membership_number", "")).strip()
         full_name = str(data.get("full_name", "")).strip()
         email = str(data.get("email", "")).strip().lower()
+        phone = str(data.get("phone", "")).strip() or None
         status = str(data.get("status", "active")).strip().lower()
-
+    
         if not membership_number or not full_name or not email:
-            return jsonify({"error": "membership_number, full_name and email are required."}), 400
+            return jsonify({"error": "Membership number, name and email are required."}), 400
+    
         if status not in {"active", "inactive"}:
-            return jsonify({"error": "status must be active or inactive."}), 400
+            return jsonify({"error": "Status must be active or inactive."}), 400
+    
         if Member.query.filter(
-            (Member.membership_number == membership_number) | (Member.email == email)
+            (Member.membership_number == membership_number) |
+            (Member.email == email)
         ).first():
             return jsonify({"error": "Membership number or email already exists."}), 409
-
+    
+        try:
+            joined_at = (
+                date.fromisoformat(data["joined_at"])
+                if data.get("joined_at")
+                else date.today()
+            )
+        except (TypeError, ValueError):
+            return jsonify({"error": "Joining date must use YYYY-MM-DD format."}), 400
+    
         member = Member(
             membership_number=membership_number,
             full_name=full_name,
             email=email,
+            phone=phone,
             status=status,
+            joined_at=joined_at
         )
+    
         db.session.add(member)
         db.session.commit()
+    
         return jsonify(member.to_dict()), 201
+    
+    @app.put("/api/members/<int:member_id>")
+    def update_member(member_id):
+        member = db.session.get(Member, member_id)
+    
+        if not member:
+            return jsonify({"error": "Member not found."}), 404
+    
+        data = request.get_json(silent=True) or {}
+    
+        membership_number = str(
+            data.get("membership_number", member.membership_number)
+        ).strip()
+    
+        full_name = str(data.get("full_name", member.full_name)).strip()
+        email = str(data.get("email", member.email)).strip().lower()
+        phone = str(data.get("phone", member.phone or "")).strip() or None
+        status = str(data.get("status", member.status)).strip().lower()
+    
+        if not membership_number or not full_name or not email:
+            return jsonify({"error": "Membership number, name and email are required."}), 400
+    
+        if status not in {"active", "inactive"}:
+            return jsonify({"error": "Status must be active or inactive."}), 400
+    
+        duplicate = Member.query.filter(
+            ((Member.membership_number == membership_number) |
+             (Member.email == email)) &
+            (Member.id != member_id)
+        ).first()
+    
+        if duplicate:
+            return jsonify({"error": "Membership number or email already exists."}), 409
+    
+        try:
+            joined_at = (
+                date.fromisoformat(data["joined_at"])
+                if data.get("joined_at")
+                else member.joined_at
+            )
+        except (TypeError, ValueError):
+            return jsonify({"error": "Joining date must use YYYY-MM-DD format."}), 400
+    
+        member.membership_number = membership_number
+        member.full_name = full_name
+        member.email = email
+        member.phone = phone
+        member.status = status
+        member.joined_at = joined_at
+    
+        db.session.commit()
+    
+        return jsonify(member.to_dict())
+    
+    
+    @app.delete("/api/members/<int:member_id>")
+    def delete_member(member_id):
+        member = db.session.get(Member, member_id)
+    
+        if not member:
+            return jsonify({"error": "Member not found."}), 404
+    
+        if Loan.query.filter_by(member_id=member_id).first():
+            return jsonify({
+                "error": "This member has loan history and cannot be deleted."
+            }), 409
+    
+        db.session.delete(member)
+        db.session.commit()
+    
+        return jsonify({"message": "Member deleted successfully."})
 
     @app.get("/api/loans")
     def list_loans():
@@ -240,10 +397,27 @@ def create_app(test_config=None):
         db.session.commit()
         return jsonify(loan.to_dict())
 
+    
     with app.app_context():
         db.create_all()
 
+        # Add the phone column to existing SQLite databases if necessary.
+        if db.engine.dialect.name == "sqlite":
+            with db.engine.begin() as connection:
+                columns = [
+                    row[1]
+                    for row in connection.exec_driver_sql(
+                        "PRAGMA table_info(members)"
+                    ).fetchall()
+                ]
+
+                if "phone" not in columns:
+                    connection.exec_driver_sql(
+                        "ALTER TABLE members ADD COLUMN phone VARCHAR(30)"
+                    )
+
     return app
+
 
 
 app = create_app()

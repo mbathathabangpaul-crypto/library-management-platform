@@ -1,0 +1,48 @@
+PHASE 8.1 BACKEND ROUTES — add these inside create_app(), immediately after create_book().
+
+    @app.put("/api/books/<int:book_id>")
+    def update_book(book_id):
+        book = db.session.get(Book, book_id)
+        if not book:
+            return jsonify({"error": "Book not found."}), 404
+
+        data = request.get_json(silent=True) or {}
+        title = str(data.get("title", book.title)).strip()
+        author = str(data.get("author", book.author)).strip()
+        isbn = str(data.get("isbn", book.isbn or "")).strip() or None
+        subject = str(data.get("subject", book.subject or "")).strip() or None
+        try:
+            total_copies = int(data.get("total_copies", book.total_copies))
+        except (TypeError, ValueError):
+            return jsonify({"error": "total_copies must be a whole number."}), 400
+
+        if not title or not author:
+            return jsonify({"error": "title and author are required."}), 400
+        if total_copies < 0:
+            return jsonify({"error": "total_copies cannot be negative."}), 400
+        borrowed = Loan.query.filter_by(book_id=book.id, returned_at=None).count()
+        if total_copies < borrowed:
+            return jsonify({"error": f"At least {borrowed} total copies are required because that many are on loan."}), 409
+        duplicate = Book.query.filter(Book.isbn == isbn, Book.id != book.id).first() if isbn else None
+        if duplicate:
+            return jsonify({"error": "A book with this ISBN already exists."}), 409
+
+        book.title = title
+        book.author = author
+        book.isbn = isbn
+        book.subject = subject
+        book.total_copies = total_copies
+        db.session.commit()
+        return jsonify(book.to_dict())
+
+    @app.delete("/api/books/<int:book_id>")
+    def delete_book(book_id):
+        book = db.session.get(Book, book_id)
+        if not book:
+            return jsonify({"error": "Book not found."}), 404
+        if Loan.query.filter_by(book_id=book.id).first():
+            return jsonify({"error": "This book has loan history and cannot be deleted."}), 409
+        db.session.delete(book)
+        db.session.commit()
+        return jsonify({"message": "Book deleted successfully."})
+
