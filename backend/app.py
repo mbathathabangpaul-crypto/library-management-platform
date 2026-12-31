@@ -139,28 +139,66 @@ def create_app(test_config=None):
     @app.post("/api/books")
     def create_book():
         data = request.get_json(silent=True) or {}
+
         title = str(data.get("title", "")).strip()
         author = str(data.get("author", "")).strip()
         isbn = str(data.get("isbn", "")).strip() or None
         subject = str(data.get("subject", "")).strip() or None
+
+        # Validate total_copies
+        raw_total_copies = data.get("total_copies", 1)
+
         try:
-            total_copies = int(data.get("total_copies", 1))
-        except (TypeError, ValueError):
-            return jsonify({"error": "total_copies must be a whole number."}), 400
+            if isinstance(raw_total_copies, bool):
+                raise ValueError
 
+            numeric_total_copies = float(raw_total_copies)
+
+            if not numeric_total_copies.is_integer():
+                raise ValueError
+
+            total_copies = int(numeric_total_copies)
+
+        except (TypeError, ValueError, OverflowError):
+            return jsonify({
+                "error": "total_copies must be a whole number."
+            }), 400
+
+        # Validate required fields
         if not title or not author:
-            return jsonify({"error": "title and author are required."}), 400
-        if total_copies < 0:
-            return jsonify({"error": "total_copies cannot be negative."}), 400
-        if isbn and Book.query.filter_by(isbn=isbn).first():
-            return jsonify({"error": "A book with this ISBN already exists."}), 409
+            return jsonify({
+                "error": "title and author are required."
+            }), 400
 
-        book = Book(title=title, author=author, isbn=isbn, subject=subject, total_copies=total_copies)
+        # Reject negative copies
+        if total_copies < 0:
+            return jsonify({
+                "error": "total_copies cannot be negative."
+            }), 400
+
+        # Check duplicate ISBN
+        if isbn and Book.query.filter_by(isbn=isbn).first():
+            return jsonify({
+                "error": "A book with this ISBN already exists."
+            }), 409
+
+        # Create book
+        book = Book(
+            title=title,
+            author=author,
+            isbn=isbn,
+            subject=subject,
+            total_copies=total_copies
+        )
+
         db.session.add(book)
         db.session.commit()
+
         return jsonify(book.to_dict()), 201
 
-        
+
+    
+    
     @app.put("/api/books/<int:book_id>")
     def update_book(book_id):
         book = db.session.get(Book, book_id)
@@ -175,31 +213,60 @@ def create_app(test_config=None):
         isbn = str(data.get("isbn", book.isbn or "")).strip() or None
         subject = str(data.get("subject", book.subject or "")).strip() or None
 
+        # Validate total_copies
+        raw_total_copies = data.get("total_copies", book.total_copies)
+
         try:
-            total_copies = int(data.get("total_copies", book.total_copies))
-        except (TypeError, ValueError):
-            return jsonify({"error": "total_copies must be a whole number."}), 400
+            if isinstance(raw_total_copies, bool):
+                raise ValueError
 
+            numeric_total_copies = float(raw_total_copies)
+
+            if not numeric_total_copies.is_integer():
+                raise ValueError
+
+            total_copies = int(numeric_total_copies)
+
+        except (TypeError, ValueError, OverflowError):
+            return jsonify({
+                "error": "total_copies must be a whole number."
+            }), 400
+
+        # Validate required fields
         if not title or not author:
-            return jsonify({"error": "Title and author are required."}), 400
+            return jsonify({
+                "error": "Title and author are required."
+            }), 400
 
+        # Check borrowed copies
         borrowed = Loan.query.filter_by(
-            book_id=book_id, returned_at=None
+            book_id=book_id,
+            returned_at=None
         ).count()
+
+        if total_copies < 0:
+            return jsonify({
+                "error": "total_copies cannot be negative."
+            }), 400
 
         if total_copies < borrowed:
             return jsonify({
                 "error": "Total copies cannot be lower than the number currently borrowed."
             }), 400
 
-        duplicate = Book.query.filter(
-            Book.isbn == isbn,
-            Book.id != book_id
-        ).first() if isbn else None
+        # Check for duplicate ISBN
+        if isbn:
+            existing_book = Book.query.filter(
+                Book.isbn == isbn,
+                Book.id != book_id
+            ).first()
 
-        if duplicate:
-            return jsonify({"error": "A book with this ISBN already exists."}), 409
+            if existing_book:
+                return jsonify({
+                    "error": "A book with this ISBN already exists."
+                }), 409
 
+        # Update book details
         book.title = title
         book.author = author
         book.isbn = isbn
@@ -207,7 +274,11 @@ def create_app(test_config=None):
         book.total_copies = total_copies
 
         db.session.commit()
-        return jsonify(book.to_dict())
+
+        return jsonify(book.to_dict()), 200
+
+
+    
 
     @app.delete("/api/books/<int:book_id>")
     def delete_book(book_id):

@@ -1,0 +1,20 @@
+id,title,author,isbn,subject,total_copies,created_at
+1,Clean Code,Robert C. Martin,9780132350884,Science & Technology,15,2026-12-22 13:31:04.829056
+2,The Pragmatic Programmer,Andrew Hunt & David Thomas,9780135957059,Science & Technology,12,2026-12-22 13:31:33.876948
+3,Python Crash Course,Eric Matthes,9781718502703,Science & Technology,54,2026-12-22 13:37:45.817955
+4,Automate the Boring Stuff with Python,Al Sweigart,Al Sweigart,Science & Technology,142,2026-12-22 13:38:12.852283
+5,Fluent Python,Luciano Ramalho,9781492056355,Science & Technology,19,2026-12-22 13:38:55.311896
+6,Designing Data-Intensive Applications,Martin Kleppmann,9781449373320,Science & Technology,17,2026-12-22 13:39:54.308395
+7,Fundamentals of Data Engi	Joe Reis & Matt Housleyneering,Joe Reis & Matt Housley,9781098108304,Science & Technology,10,2026-12-22 13:43:32.845106
+8,Learning SQL,Alan Beaulieu,9781492057611,Science & Technology,26,2026-12-22 14:05:26.471692
+9,SQL Cookbook,Anthony Molinaro,9781492077442,Science & Technology,29,2026-12-22 14:05:57.733608
+10,The Clean Coder,Robert C. Martin,9780137081073,Science & Technology,34,2026-12-22 14:06:27.103116
+11,Atomic Habits,James Clear,9780735211292,Other,9,2026-12-22 14:06:57.877761
+12,The Psychology of Money,Morgan Housel,9780857197689,Humanities,77,2026-12-22 14:07:36.773194
+13,Rich Dad Poor Dad,Robert T. Kiyosaki,9781612680194,Business,34,2026-12-22 14:08:04.382299
+14,Think and Grow Rich,Napoleon Hill,9781585424337,Business,96,2026-12-22 14:08:58.680977
+15,The Alchemist,Paulo Coelho,9780062315007,Other,15,2026-12-22 14:09:27.502423
+16,To Kill a Mockingbird,Harper Lee,9780061120084,Literature,19,2026-12-22 14:09:47.845908
+17,1984,George Orwell,9780451524935,Other,132,2026-12-22 14:10:13.751013
+18,The Great Gatsby,F. Scott Fitzgerald,9780743273565,Literature,32,2026-12-22 14:10:40.245778
+19,The Hobbit,J.R.R. Tolkien,9780547928227,Humanities,7,2026-12-22 14:10:59.894165

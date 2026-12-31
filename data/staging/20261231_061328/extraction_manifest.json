@@ -1,0 +1,45 @@
+{
+    "extraction_timestamp": "2026-12-31T06:13:28.413282+00:00",
+    "source_database": "C:\\Users\\thabang.mbathi\\Desktop\\library-management-platform\\instance\\library_management.db",
+    "tables": {
+        "books": {
+            "record_count": 19,
+            "columns": [
+                "id",
+                "title",
+                "author",
+                "isbn",
+                "subject",
+                "total_copies",
+                "created_at"
+            ],
+            "output_file": "books.csv"
+        },
+        "members": {
+            "record_count": 3,
+            "columns": [
+                "id",
+                "membership_number",
+                "full_name",
+                "email",
+                "status",
+                "joined_at",
+                "phone"
+            ],
+            "output_file": "members.csv"
+        },
+        "loans": {
+            "record_count": 3,
+            "columns": [
+                "id",
+                "book_id",
+                "member_id",
+                "loan_date",
+                "due_date",
+                "returned_at",
+                "created_at"
+            ],
+            "output_file": "loans.csv"
+        }
+    }
+}

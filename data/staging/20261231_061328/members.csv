@@ -1,0 +1,4 @@
+id,membership_number,full_name,email,status,joined_at,phone
+1,LIB-2026-04,Thabang Paul Mbatha,u18304631@tuks.co.za,active,2026-12-20,+27739247762
+2,LIB-2026-001,Amara Ndlovu,amara.ndlovu@example.com,active,2026-12-20,0712345678
+3,LIB-2026-005,Thabang Paul,mbathathabangpaul@gmail.com,active,2026-12-21,0739247762
