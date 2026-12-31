@@ -58,13 +58,13 @@ class Member(db.Model):
     __table_args__ = (
         CheckConstraint("status IN ('active', 'inactive')", name="ck_members_status"),
     )
-
     def to_dict(self):
         return {
             "id": self.id,
             "membership_number": self.membership_number,
             "full_name": self.full_name,
             "email": self.email,
+            "phone": self.phone,
             "status": self.status,
             "joined_at": self.joined_at.isoformat(),
         }

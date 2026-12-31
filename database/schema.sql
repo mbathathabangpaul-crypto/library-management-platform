@@ -18,6 +18,7 @@ CREATE TABLE members (
     membership_number VARCHAR(40) NOT NULL UNIQUE,
     full_name VARCHAR(160) NOT NULL,
     email VARCHAR(254) NOT NULL UNIQUE,
+    phone VARCHAR(30),
     status VARCHAR(20) NOT NULL DEFAULT 'active'
         CHECK (status IN ('active', 'inactive')),
     joined_at DATE NOT NULL DEFAULT CURRENT_DATE
